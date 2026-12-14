@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}作品 · 工作台{% endblock %}
+{% block header_actions %}
+<a class="button" href="/works/new">新建</a>
+<form method="post" action="/logout">
+  <button class="ghost" type="submit">退出</button>
+</form>
+{% endblock %}
+{% block content %}
+<h1>作品</h1>
+{% if works %}
+  <div class="list">
+    {% for work in works %}
+    <article class="card work">
+      <p class="meta">
+        <span class="tag">{{ work.type_label }}</span>
+        {% for version in work.versions %}
+        <span class="tag">{{ version.name }} {{ version.status_label }}</span>
+        {% endfor %}
+        <span>{{ work.updated_at }}</span>
+      </p>
+      <h2>{{ work.label }}</h2>
+      <a class="button ghost" href="/works/{{ work.id }}">继续编辑</a>
+      {% for version in work.versions %}
+      {% if version.checklist %}
+      <a class="button ghost" href="/works/{{ work.id }}/publish">{{ version.name }}发布清单</a>
+      {% endif %}
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">还没有作品。点右上角「新建」，先做一篇图文笔记，或先把视频记下来。</p>
+{% endif %}
+{% endblock %}

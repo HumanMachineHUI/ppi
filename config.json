@@ -1,0 +1,7 @@
+{
+  "admin_username": "admin",
+  "admin_password": "admin",
+  "session_secret": "change-this-session-secret",
+  "host": "127.0.0.1",
+  "port": 8000
+}

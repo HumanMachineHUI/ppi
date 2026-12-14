@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}新建 · 工作台{% endblock %}
+{% block header_actions %}
+<a class="button ghost" href="/works">作品</a>
+<form method="post" action="/logout">
+  <button class="ghost" type="submit">退出</button>
+</form>
+{% endblock %}
+{% block content %}
+<h1>新建</h1>
+<p class="empty">先选内容类型。图文和视频都是同一篇作品上的类型。</p>
+<div class="choices">
+  <form class="card" method="post" action="/works">
+    <h2>图文笔记</h2>
+    <p>进入编辑页，上传图片，左边写原稿，右边写小红书版本。</p>
+    <button name="content_type" value="image">新建图文</button>
+  </form>
+  <form class="card" method="post" action="/works">
+    <h2>视频笔记</h2>
+    <p>先记成一篇视频作品。上传、封面和发布清单后续再做。</p>
+    <button class="ghost" name="content_type" value="video">新建视频</button>
+  </form>
+</div>
+{% endblock %}

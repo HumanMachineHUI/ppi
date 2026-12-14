@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}编辑图文 · 工作台{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block header_actions %}
+<a class="button ghost" href="/works">作品</a>
+<form method="post" action="/logout">
+  <button class="ghost" type="submit">退出</button>
+</form>
+{% endblock %}
+{% block content %}
+<h1>图文笔记</h1>
+{% if saved %}<p class="notice">已保存</p>{% endif %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form class="editor" method="post" action="/works/{{ work.id }}" enctype="multipart/form-data">
+  <button class="save" type="submit">保存</button>
+  <div class="columns">
+    <section class="card">
+      <h2>原稿</h2>
+      <div class="file-row">
+        <label class="button ghost" for="files">选择图片</label>
+        <input id="files" type="file" name="files" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        <span id="file-names" class="hint">还没有选择图片</span>
+        <button type="submit" formaction="/works/{{ work.id }}/assets">上传图片</button>
+      </div>
+      <p class="hint">原件只存一份。单张不超过 {{ max_mb }}MB，最多 {{ platform.image_max }} 张。上传和排序会连同下面正在写的文字一起保存。</p>
+      {% if source_assets %}
+      <div class="thumbs">
+        {% for asset in source_assets %}
+        <div class="thumb">
+          <img src="/works/{{ work.id }}/assets/{{ asset.id }}" alt="{{ asset.original_name }}">
+          <div>
+            <p class="meta">{{ asset.width }}×{{ asset.height }}</p>
+            <div class="thumb-actions">
+              {% if not loop.first %}
+              <button type="submit" formaction="/works/{{ work.id }}/assets/{{ asset.id }}/move/up" name="scope" value="source">上移</button>
+              {% endif %}
+              {% if not loop.last %}
+              <button type="submit" formaction="/works/{{ work.id }}/assets/{{ asset.id }}/move/down" name="scope" value="source">下移</button>
+              {% endif %}
+              <button type="submit" class="ghost" formaction="/works/{{ work.id }}/assets/{{ asset.id }}/delete" onclick="return confirm('删除这张原件？小红书版本里的引用会一起去掉。')">删除</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">还没有图片。</p>
+      {% endif %}
+      <label for="theme">主题说明</label>
+      <textarea id="theme" name="theme">{{ work.theme }}</textarea>
+      <p class="hint">给自己和生成建议看，可以空着。</p>
+      <label for="title">标题</label>
+      <input id="title" name="title" value="{{ work.title }}">
+      <label for="body">正文</label>
+      <textarea id="body" name="body">{{ work.body }}</textarea>
+      <label for="topics">话题</label>
+      <textarea id="topics" name="topics">{{ source_topics }}</textarea>
+      <p class="hint">一行一个。</p>
+    </section>
+    <section class="card">
+      <h2>{{ platform.name }}</h2>
+      <p class="hint">按当前原稿生成一条固定示例，还没有调用大模型。采纳后才写入下面的标题、正文和话题。</p>
+      <button type="submit" formaction="/works/{{ work.id }}/suggestion">{% if suggestion %}重新生成{% else %}生成建议{% endif %}</button>
+      {% if suggestion %}
+      <div class="suggestion">
+        <p class="meta">待采纳</p>
+        <p class="sample-title">{{ suggestion.title }}</p>
+        <p class="sample">{{ suggestion.body }}</p>
+        {% if suggestion.topics_label %}<p>{{ suggestion.topics_label }}</p>{% endif %}
+        <div class="thumb-actions">
+          <button type="submit" formaction="/works/{{ work.id }}/suggestion/{{ suggestion.id }}/accept">采纳</button>
+          <button type="submit" class="ghost" formaction="/works/{{ work.id }}/suggestion/{{ suggestion.id }}/discard">丢弃</button>
+        </div>
+      </div>
+      {% endif %}
+      <label for="version-title">标题</label>
+      <input id="version-title" name="version_title" value="{{ version.title }}">
+      <p class="hint" id="title-hint" data-limit="{{ platform.title_limit }}">
+        <span id="title-count">0</span> / {{ platform.title_limit }} 字，标点和表情计入
+      </p>
+      <label for="version-body">正文</label>
+      <textarea id="version-body" name="version_body">{{ version.body }}</textarea>
+      <p class="hint" id="body-hint" data-limit="{{ platform.body_limit }}">
+        <span id="body-count">0</span> / {{ platform.body_limit }} 字
+      </p>
+      <label for="version-topics">话题</label>
+      <textarea id="version-topics" name="version_topics">{{ version_topics }}</textarea>
+      <p class="hint">一行一个。建议 {{ platform.topic_suggest_min }} 到 {{ platform.topic_suggest_max }} 个，最多 {{ platform.topic_limit }} 个。发布时要在小红书里点选真实话题。</p>
+      <h3>素材顺序</h3>
+      <p class="hint">第一张是封面。这里的顺序只属于小红书版本，不改原稿原件。</p>
+      {% if version_assets %}
+      <div class="thumbs">
+        {% for asset in version_assets %}
+        <div class="thumb">
+          <img src="/works/{{ work.id }}/assets/{{ asset.id }}" alt="{{ asset.original_name }}">
+          <div>
+            <p class="meta">{{ asset.width }}×{{ asset.height }}{% if loop.first %} · 封面{% endif %}</p>
+            <div class="thumb-actions">
+              {% if not loop.first %}
+              <button type="submit" formaction="/works/{{ work.id }}/assets/{{ asset.id }}/move/up" name="scope" value="version">上移</button>
+              {% endif %}
+              {% if not loop.last %}
+              <button type="submit" formaction="/works/{{ work.id }}/assets/{{ asset.id }}/move/down" name="scope" value="version">下移</button>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">上传图片后，会按这个顺序准备小红书素材。</p>
+      {% endif %}
+      <h3>检查</h3>
+      {% if version.status == "published" %}
+      <p class="notice">这篇已标记发布。</p>
+      <a class="button" href="/works/{{ work.id }}/publish">查看发布清单</a>
+      {% elif ready %}
+      <p class="notice">没有阻断项，状态已改为待发布。</p>
+      <a class="button" href="/works/{{ work.id }}/publish">打开发布清单</a>
+      {% endif %}
+      {% if issues %}
+      <ul class="checks">
+        {% for issue in issues %}
+        <li class="{{ issue.level }}">{{ issue.message }}</li>
+        {% endfor %}
+      </ul>
+      {% elif ready %}
+      <p class="hint">没有其他提醒。</p>
+      {% endif %}
+    </section>
+  </div>
+</form>
+<script>
+document.getElementById("files").addEventListener("change", () => {
+  const input = document.getElementById("files");
+  const names = [...input.files].map((file) => file.name);
+  document.getElementById("file-names").textContent = names.length ? names.join("、") : "还没有选择图片";
+});
+function bindCount(inputId, hintId, countId) {
+  const input = document.getElementById(inputId);
+  const hint = document.getElementById(hintId);
+  const count = document.getElementById(countId);
+  const limit = Number(hint.dataset.limit);
+  const update = () => {
+    const length = [...input.value].length;
+    count.textContent = String(length);
+    hint.classList.toggle("over", length > limit);
+  };
+  input.addEventListener("input", update);
+  update();
+}
+bindCount("version-title", "title-hint", "title-count");
+bindCount("version-body", "body-hint", "body-count");
+</script>
+{% endblock %}
