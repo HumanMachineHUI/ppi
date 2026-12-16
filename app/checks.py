@@ -1,11 +1,35 @@
 import json
 
 
-def is_three_by_four(width: int, height: int) -> bool:
+def image_shape_warnings(index: int, width: int, height: int, platform: dict) -> list[dict]:
+    warnings = []
     if width <= 0 or height <= 0:
-        return False
-    target = 3 / 4
-    return abs(width / height - target) / target <= 0.02
+        return warnings
+    ratio = width / height
+    if ratio < platform["ratio_min"] or ratio > platform["ratio_max"]:
+        warnings.append(
+            {
+                "level": "warn",
+                "message": (
+                    f"第 {index} 张不在建议的 3:4 到 2:1 之间，"
+                    f"现在是 {width}×{height}"
+                ),
+            }
+        )
+    short_side, long_side = sorted((width, height))
+    short_min = platform["short_side_min"]
+    long_min = platform["long_side_min"]
+    if short_side < short_min or long_side < long_min:
+        warnings.append(
+            {
+                "level": "warn",
+                "message": (
+                    f"第 {index} 张分辨率偏低，较短边建议不低于 {short_min}、"
+                    f"较长边不低于 {long_min}，现在是 {width}×{height}"
+                ),
+            }
+        )
+    return warnings
 
 
 def topic_list(raw: str) -> list[str]:
@@ -84,14 +108,7 @@ def check_image_version(version: dict, assets: list[dict], platform: dict) -> li
         )
 
     for index, asset in enumerate(assets, start=1):
-        if not is_three_by_four(asset["width"], asset["height"]):
-            issues.append(
-                {
-                    "level": "warn",
-                    "message": (
-                        f"第 {index} 张不是建议的 3:4，"
-                        f"现在是 {asset['width']}×{asset['height']}"
-                    ),
-                }
-            )
+        issues.extend(
+            image_shape_warnings(index, asset["width"], asset["height"], platform)
+        )
     return issues

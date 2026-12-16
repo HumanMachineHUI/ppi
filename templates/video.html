@@ -9,7 +9,7 @@
 {% block content %}
 <h1>视频笔记</h1>
 {% if saved %}<p class="notice">已保存</p>{% endif %}
-<p class="empty">上传、封面、时长检查和发布清单后续再做。这篇已经按视频记在作品里。</p>
+<p class="empty">上传、封面、时长检查和发布清单后续再做。小红书视频是 4 小时以内、最大 20GB，推荐 mp4、mov。这篇已经按视频记在作品里。</p>
 <form class="card" method="post" action="/works/{{ work.id }}">
   <label for="title">标题</label>
   <input id="title" name="title" value="{{ work.title }}">

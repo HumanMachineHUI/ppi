@@ -8,26 +8,55 @@
 {% endblock %}
 {% block content %}
 <h1>作品</h1>
+<p class="empty">点「数据」进入这一篇。每个平台有「获取数据」，会打开对应页面读取笔记上的数。还没登录就在弹出的窗口里登录，登完再点一次。</p>
+{% if sync.at %}
+<p class="notice">上次同步 {{ sync.at }}。写入 {{ sync.updated|join("、") or "0 篇" }}。{% if sync.unmatched %}对不上：{{ sync.unmatched|join("、") }}。{% endif %}</p>
+{% endif %}
 {% if works %}
-  <div class="list">
-    {% for work in works %}
-    <article class="card work">
-      <p class="meta">
-        <span class="tag">{{ work.type_label }}</span>
-        {% for version in work.versions %}
-        <span class="tag">{{ version.name }} {{ version.status_label }}</span>
+  <div class="board-wrap">
+    <table class="board">
+      <thead>
+        <tr>
+          <th>作品</th>
+          <th>各平台</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for work in works %}
+        <tr>
+          <td>
+            <a href="/works/{{ work.id }}">{{ work.label }}</a>
+            <span class="tag">{{ work.type_label }}</span>
+            {% for version in work.versions %}
+            <span class="tag">{{ version.name }} {{ version.status_label }}</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% for version in work.versions %}
+            <p>
+              {{ version.name }}
+              {% if version.stats_at %}
+              浏览 {{ version.view_count }} · 评论 {{ version.comment_count }} · 点赞 {{ version.like_count }} · 收藏 {{ version.collect_count }} · 分享 {{ version.share_count }}
+              {% else %}
+              还没记
+              {% endif %}
+            </p>
+            {% endfor %}
+          </td>
+          <td>
+            <a class="button" href="/works/{{ work.id }}/data">数据</a>
+            <a class="button ghost" href="/works/{{ work.id }}">编辑</a>
+            {% for version in work.versions %}
+            {% if version.checklist %}
+            <a class="button ghost" href="/works/{{ work.id }}/publish">清单</a>
+            {% endif %}
+            {% endfor %}
+          </td>
+        </tr>
         {% endfor %}
-        <span>{{ work.updated_at }}</span>
-      </p>
-      <h2>{{ work.label }}</h2>
-      <a class="button ghost" href="/works/{{ work.id }}">继续编辑</a>
-      {% for version in work.versions %}
-      {% if version.checklist %}
-      <a class="button ghost" href="/works/{{ work.id }}/publish">{{ version.name }}发布清单</a>
-      {% endif %}
-      {% endfor %}
-    </article>
-    {% endfor %}
+      </tbody>
+    </table>
   </div>
 {% else %}
   <p class="empty">还没有作品。点右上角「新建」，先做一篇图文笔记，或先把视频记下来。</p>

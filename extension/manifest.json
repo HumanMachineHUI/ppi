@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "工作台笔记数据",
+  "version": "1.0",
+  "description": "在已登录的小红书笔记管理页，把浏览、评论、点赞、收藏、分享写回本机工作台。",
+  "permissions": [],
+  "host_permissions": [
+    "https://creator.xiaohongshu.com/*",
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://creator.xiaohongshu.com/new/note-manager*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

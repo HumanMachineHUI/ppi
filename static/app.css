@@ -133,6 +133,96 @@ a.button {
   margin-right: 8px;
 }
 
+.board-wrap {
+  overflow-x: auto;
+}
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fffcf8;
+  border: 1px solid #e3dbd0;
+  border-radius: 12px;
+}
+
+.board th,
+.board td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e3dbd0;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.board th {
+  color: #6f675e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.board td a:not(.button) {
+  color: #c24b2a;
+  margin-right: 8px;
+}
+
+.board a.button {
+  margin: 0 8px 0 0;
+}
+
+.board td p {
+  margin: 0 0 4px;
+}
+
+.overview {
+  display: grid;
+  gap: 12px;
+}
+
+.overview h2 .tag {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.stats label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.stats input {
+  width: 72px;
+  margin: 0;
+}
+
+.stats button {
+  margin: 0;
+}
+
+.board input {
+  width: 72px;
+  margin: 0;
+}
+
+.board button {
+  margin: 0;
+}
+
+.board .notice,
+.board .error {
+  display: block;
+  margin-top: 4px;
+}
+
 .steps {
   list-style: none;
   margin: 0;
@@ -151,6 +241,10 @@ a.button {
 .steps h2 {
   margin: 0 0 8px;
   font-size: 16px;
+}
+
+.steps a:not(.button) {
+  color: #c24b2a;
 }
 
 textarea[readonly] {

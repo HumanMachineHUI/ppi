@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}数据 · 工作台{% endblock %}
+{% block header_actions %}
+<a class="button ghost" href="/works">作品</a>
+<a class="button ghost" href="/works/{{ work.id }}">编辑</a>
+<form method="post" action="/logout">
+  <button class="ghost" type="submit">退出</button>
+</form>
+{% endblock %}
+{% block content %}
+<h1>{{ label }}</h1>
+<p class="empty">{{ type_label }}。点「获取数据」会打开对应平台的页面并读取笔记上的数，0 也读。还没登录就在弹出的窗口里登录，登完再点一次。</p>
+{% if fetch == "login" %}
+<p class="error">{{ fetch_name }}的窗口已打开。请在那个窗口登录，登完再点一次获取数据。</p>
+{% elif fetch == "empty" %}
+<p class="error">打开了{{ fetch_name }}，没看到笔记上的数。请停在笔记列表后再点一次获取数据。</p>
+{% elif fetch == "unmatched" %}
+<p class="error">读到了{{ fetch_name }}的笔记，但没有和这篇作品对上。请先在发布清单里贴上笔记链接。</p>
+{% elif fetch == "done" %}
+<p class="notice">已从{{ fetch_name }}写回。</p>
+{% elif fetch == "browser" %}
+<p class="error">没能打开{{ fetch_name }}的页面。这台电脑需要安装 Chrome 或 Edge。</p>
+{% elif fetch == "error" %}
+<p class="error">打开{{ fetch_name }}时出错了，请再点一次获取数据。</p>
+{% elif fetch == "missing" %}
+<p class="error">{{ fetch_name }}的数据页还没接上。</p>
+{% endif %}
+{% if sync.at %}
+<p class="notice">上次读取 {{ sync.at }}。写入 {{ sync.updated|join("、") or "0 篇" }}。{% if sync.unmatched %}对不上：{{ sync.unmatched|join("、") }}。{% endif %}</p>
+{% endif %}
+{% if saved %}<p class="notice">四个数已记下。</p>{% endif %}
+{% if error %}<p class="error">浏览、评论、点赞、收藏、分享都要填 0 或正整数。</p>{% endif %}
+<div class="overview">
+  {% for row in rows %}
+  <section class="card">
+    <h2>{{ row.name }}{% if row.ready %} <span class="tag">{{ row.status_label }}</span>{% endif %}</h2>
+    {% if row.ready %}
+    <form class="stats" method="post" action="/works/{{ work.id }}/stats">
+      <input type="hidden" name="platform" value="{{ row.platform }}">
+      <label>浏览<input name="view_count" inputmode="numeric" value="{{ row.view_count }}"></label>
+      <label>点赞<input name="like_count" inputmode="numeric" value="{{ row.like_count }}"></label>
+      <label>收藏<input name="collect_count" inputmode="numeric" value="{{ row.collect_count }}"></label>
+      <label>评论<input name="comment_count" inputmode="numeric" value="{{ row.comment_count }}"></label>
+      <label>分享<input name="share_count" inputmode="numeric" value="{{ row.share_count }}"></label>
+      <button type="submit">记下</button>
+      {% if row.stats_at %}
+      <span class="hint">记下于 {{ row.stats_at }}</span>
+      {% else %}
+      <span class="hint">还没记</span>
+      {% endif %}
+    </form>
+    {% if row.notes_url %}
+    <p class="hint">笔记要先在发布清单里贴过链接，才知道写回哪一篇。评论内容仍在小红书里。</p>
+    {% endif %}
+    {% else %}
+    <p class="empty">还没有这一版。获取数据仍会打开这个平台，登录后可以先看页面。</p>
+    {% endif %}
+    <form method="post" action="/works/{{ work.id }}/fetch/{{ row.platform }}">
+      <button type="submit">获取数据</button>
+    </form>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

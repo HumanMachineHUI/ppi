@@ -9,7 +9,10 @@
 {% endblock %}
 {% block content %}
 <h1>{{ platform.name }}发布清单</h1>
-<p class="empty">按创作服务平台的填写顺序准备。打开官网还不等于已发布。</p>
+<p class="empty">按图文发布页的顺序准备。打开页面还不等于已发布。</p>
+{% if opened %}
+<p class="notice">图片文件夹已打开。按 01、02 的顺序拖进小红书图片区，01 是封面。</p>
+{% endif %}
 {% if marked == "published" %}
 <p class="notice">已记下笔记链接，状态是已标记发布。</p>
 {% elif marked == "ready" %}
@@ -18,52 +21,61 @@
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <ol class="steps">
   <li>
-    <h2>1. 下载素材</h2>
-    <p class="hint">按小红书顺序打包，01 是封面。共 {{ assets|length }} 张。</p>
+    <h2>1. 打开图片文件夹</h2>
+    <p class="hint">同一台电脑发布时，把文件夹里的图片拖进小红书图片区。01 是封面。共 {{ assets|length }} 张。</p>
     <ul>
       {% for asset in assets %}
       <li>{{ "%02d"|format(loop.index) }} · {{ asset.width }}×{{ asset.height }}{% if loop.first %} · 封面{% endif %}</li>
       {% endfor %}
     </ul>
-    <a class="button" href="/works/{{ work.id }}/download">下载素材</a>
+    {% if image_warnings %}
+    <p class="hint">这些比例和分辨率只是提前提醒，封面好不好以上传后小红书的评估为准。</p>
+    <ul>
+      {% for message in image_warnings %}
+      <li class="warn">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <form method="post" action="/works/{{ work.id }}/open-folder">
+      <button type="submit">打开图片文件夹</button>
+    </form>
+    <p class="hint">要拷到另一台电脑时，再<a href="/works/{{ work.id }}/download">下载压缩包</a>。</p>
   </li>
   <li>
-    <h2>2. 打开创作服务平台</h2>
-    <a class="button" href="{{ platform.publish_url }}" target="_blank" rel="noopener">打开小红书创作服务平台</a>
+    <h2>2. 打开图文发布页</h2>
+    <p class="hint">用当前这个浏览器打开。没登录时，小红书会要求扫码或账号密码，登完就停在图文发布页。</p>
+    <a class="button" href="{{ platform.image_publish_url }}" target="_blank" rel="noopener">打开图文发布页</a>
   </li>
   <li>
-    <h2>3. 复制标题</h2>
-    <textarea id="copy-title" readonly>{{ version.title }}</textarea>
-    <button type="button" data-copy-target="copy-title">复制标题</button>
-  </li>
-  <li>
-    <h2>4. 复制正文</h2>
+    <h2>3. 复制正文</h2>
+    <p class="hint">粘贴到小红书正文。标题和话题不用从这里带过去。</p>
     <textarea id="copy-body" readonly>{{ version.body }}</textarea>
     <button type="button" data-copy-target="copy-body">复制正文</button>
   </li>
   <li>
-    <h2>5. 话题</h2>
+    <h2>4. 标题交给智能标题</h2>
+    <p class="hint">在小红书点「智能标题」。下面这段是工作台里已保存的标题，只作参考。</p>
+    <textarea id="copy-title" readonly>{{ version.title }}</textarea>
+    <button type="button" data-copy-target="copy-title">复制作参考</button>
+  </li>
+  <li>
+    <h2>5. 话题在小红书里点</h2>
+    <p class="hint">用发布页上推荐的话题，点一下才算加上。不要把工作台里的词粘贴过去。</p>
     {% if topics %}
-    <ul>
-      {% for topic in topics %}
-      <li>{{ topic }}</li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="empty">这篇没有话题。</p>
+    <p class="hint">写作时参考过：{{ topics|join("、") }}</p>
     {% endif %}
-    <p class="hint">要在小红书发布页点选真实话题。只粘贴井号，通常不会变成话题页。</p>
   </li>
   <li>
     <h2>6. 发布前再看一眼</h2>
-    <p>在小红书页面确认原创声明、AI 生成声明和可见范围，然后自己点发布。</p>
+    <p>在小红书页面看这几项，然后自己点发布：原创声明、内容声明（例如虚构演绎，仅供娱乐）、谁可以看、要不要定时发布。</p>
+    <p class="hint">封面好不好，上传后看小红书的封面效果评估。</p>
   </li>
   <li>
     <h2>7. 回来粘贴笔记链接</h2>
     <form method="post" action="/works/{{ work.id }}/publish">
       <label for="note-url">笔记链接</label>
       <input id="note-url" name="note_url" value="{{ version.note_url }}" placeholder="https://www.xiaohongshu.com/...">
-      <p class="hint">链接保存后，才记为已标记发布。清空链接会回到待发布。</p>
+      <p class="hint">链接保存后，才记为已标记发布。清空链接会回到待发布。发出去之后，到<a href="{{ platform.notes_url or 'https://creator.xiaohongshu.com/new/note-manager' }}" target="_blank" rel="noopener">笔记管理</a>看浏览、点赞、收藏和评论数。</p>
       <button type="submit">保存链接</button>
     </form>
   </li>

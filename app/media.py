@@ -5,21 +5,20 @@ from pathlib import Path
 
 from PIL import Image
 
+from app.adapters import XIAOHONGSHU
 from app.db import DATA
 
-MAX_MB = 20
+MAX_MB = XIAOHONGSHU["image_max_mb"]
 MAX_BYTES = MAX_MB * 1024 * 1024
 FORMATS = {
     "JPEG": ".jpg",
     "PNG": ".png",
     "WEBP": ".webp",
-    "GIF": ".gif",
 }
 MEDIA_TYPES = {
     ".jpg": "image/jpeg",
     ".png": "image/png",
     ".webp": "image/webp",
-    ".gif": "image/gif",
 }
 STORED_NAME = re.compile(r"^[0-9a-f]{32}\.(jpg|png|webp|gif)$")
 

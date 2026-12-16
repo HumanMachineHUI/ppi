@@ -90,6 +90,15 @@ def init_db() -> None:
             "cover_asset_id",
             "cover_asset_id INTEGER",
         )
+        for column in (
+            "view_count",
+            "like_count",
+            "collect_count",
+            "comment_count",
+            "share_count",
+        ):
+            ensure_column(conn, "platform_versions", column, f"{column} INTEGER")
+        ensure_column(conn, "platform_versions", "stats_at", "stats_at TEXT")
 
 
 def now() -> str:
@@ -148,7 +157,8 @@ def list_works() -> list[dict]:
         ).fetchall()
         versions = conn.execute(
             """
-            SELECT work_id, platform, status
+            SELECT work_id, platform, title, note_url, status, view_count,
+                   like_count, collect_count, comment_count, share_count, stats_at
             FROM platform_versions
             ORDER BY id
             """
@@ -156,7 +166,18 @@ def list_works() -> list[dict]:
         grouped: dict[int, list[dict]] = {}
         for version in versions:
             grouped.setdefault(version["work_id"], []).append(
-                {"platform": version["platform"], "status": version["status"]}
+                {
+                    "platform": version["platform"],
+                    "title": version["title"],
+                    "note_url": version["note_url"],
+                    "status": version["status"],
+                    "view_count": version["view_count"],
+                    "like_count": version["like_count"],
+                    "collect_count": version["collect_count"],
+                    "comment_count": version["comment_count"],
+                    "share_count": version["share_count"],
+                    "stats_at": version["stats_at"],
+                }
             )
         return [
             {
@@ -169,6 +190,37 @@ def list_works() -> list[dict]:
             }
             for work in works
         ]
+
+
+def save_version_stats(
+    work_id: int,
+    platform_id: str,
+    view_count: int,
+    like_count: int,
+    collect_count: int,
+    comment_count: int,
+    share_count: int,
+) -> bool:
+    with connect() as conn:
+        cursor = conn.execute(
+            """
+            UPDATE platform_versions
+            SET view_count = ?, like_count = ?, collect_count = ?,
+                comment_count = ?, share_count = ?, stats_at = ?
+            WHERE work_id = ? AND platform = ?
+            """,
+            (
+                view_count,
+                like_count,
+                collect_count,
+                comment_count,
+                share_count,
+                now(),
+                work_id,
+                platform_id,
+            ),
+        )
+        return cursor.rowcount > 0
 
 
 def get_work(work_id: int) -> dict | None:
